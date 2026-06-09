@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Icebeer — Consulta de Preços</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style type="text/tailwindcss">
+    @theme {
+      --color-navy-950: #050d1a;
+      --color-navy-900: #0a1628;
+      --color-navy-800: #0f2044;
+      --color-navy-700: #142a5a;
+      --color-navy-600: #1a3570;
+      --color-gold-400: #f5c800;
+      --color-gold-300: #fad84a;
+      --color-gold-200: #fde88a;
+      --font-inter: 'Inter', sans-serif;
+    }
+  </style>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #050d1a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- HEADER ---------- */
+    .header {
+      background: linear-gradient(135deg, #0a1628 0%, #0f2044 100%);
+      border-bottom: 2px solid #142a5a;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo-badge {
+      background: #f5c800;
+      color: #050d1a;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      padding: 6px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    /* ---------- SEARCH ---------- */
+    .search-wrap {
+      padding: 16px 20px 0;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #0f2044;
+      border: 2px solid #1a3570;
+      border-radius: 10px;
+      padding: 14px 50px 14px 18px;
+      font-size: 17px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      color: #f1f5f9;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input::placeholder { color: #334155; }
+
+    .search-input:focus {
+      border-color: #f5c800;
+      background: #0a1628;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #f5c800;
+      color: #050d1a;
+      border: none;
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: background 0.1s, transform 0.1s;
+    }
+
+    .search-clear:hover { background: #fad84a; transform: translateY(-50%) scale(1.08); }
+    .search-clear.visible { display: flex; }
+
+    /* ---------- FILTERS ---------- */
+    .filter-bar {
+      padding: 14px 20px 0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: #0f2044;
+      border: 1.5px solid #1a3570;
+      color: #94a3b8;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .filter-btn:hover { border-color: #f5c800; color: #f5c800; }
+
+    .filter-btn.active {
+      background: #f5c800;
+      border-color: #f5c800;
+      color: #050d1a;
+    }
+
+    /* ---------- RESULTS META ---------- */
+    .results-meta {
+      padding: 12px 20px 6px;
+      font-size: 11px;
+      color: #475569;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ---------- PRODUCT LIST ---------- */
+    .product-list {
+      padding: 0 12px 24px;
+    }
+
+    /* Category header inside list */
+    .cat-header {
+      padding: 16px 8px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #0f2044;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f5c800;
+      flex-shrink: 0;
+    }
+
+    /* Product row */
+    .product-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 2px;
+      cursor: default;
+      transition: background 0.1s;
+      gap: 12px;
+    }
+
+    .product-row:hover { background: #0a1628; }
+
+    .product-row:last-child { margin-bottom: 0; }
+
+    .product-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #cbd5e1;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f5c800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Highlight match */
+    .product-name mark {
+      background: transparent;
+      color: #fde88a;
+      font-weight: 700;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: #334155;
+    }
+
+    .empty-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+    }
+
+    /* Keyboard hint */
+    .kbd-hint {
+      padding: 10px 20px 0;
+      font-size: 11px;
+      color: #1e3a5f;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .kbd {
+      background: #0f2044;
+      border: 1px solid #1a3570;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+      font-family: 'Inter', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo-badge">🧊 ICEBEER</div>
+    <div>
+      <div class="header-title">Consulta de Preços</div>
+      <div class="header-sub">Uso interno — Atendimento</div>
+    </div>
+  </header>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <input
+      type="text"
+      id="search"
+      class="search-input"
+      placeholder="Buscar produto..."
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button class="search-clear" id="clearBtn" title="Limpar (ESC)">✕</button>
+  </div>
+
+  <!-- KEYBOARD HINTS -->
+  <div class="kbd-hint">
+    <span><span class="kbd">ESC</span> limpar busca</span>
+    <span><span class="kbd">↑↓</span> navegar</span>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-bar" id="filterBar"></div>
+
+  <!-- RESULTS META -->
+  <div class="results-meta" id="resultsMeta"></div>
+
+  <!-- PRODUCT LIST -->
+  <div class="product-list" id="productList"></div>
+
+  <script>
+    const produtos = [
+      // LONG NECK
+      { nome: "Heineken 350ml", preco: "R$ 9,00", categoria: "Long Neck" },
+      { nome: "Stella Pure Gold 330ml", preco: "R$ 9,00", categoria: "Long Neck" },
+      { nome: "Stella Artois 330ml", preco: "R$ 9,00", categoria: "Long Neck" },
+      { nome: "Corona 330ml", preco: "R$ 9,00", categoria: "Long Neck" },
+      { nome: "Budweiser 330ml", preco: "R$ 8,00", categoria: "Long Neck" },
+      { nome: "Corona Zero 330ml", preco: "R$ 9,00", categoria: "Long Neck" },
+      { nome: "Heineken Zero 330ml", preco: "R$ 9,00", categoria: "Long Neck" },
+      { nome: "Sol 330ml", preco: "R$ 7,50", categoria: "Long Neck" },
+      { nome: "Heineken Shot", preco: "R$ 7,50", categoria: "Long Neck" },
+      { nome: "Coronita", preco: "R$ 6,50", categoria: "Long Neck" },
+      { nome: "Amstel Ultra", preco: "R$ 8,50", categoria: "Long Neck" },
+      { nome: "Keep Cooler", preco: "R$ 8,50", categoria: "Long Neck" },
+
+      // LATAS
+      { nome: "Heineken Lata 350ml", preco: "R$ 7,50", categoria: "Latas" },
+      { nome: "Heineken Lata 269ml", preco: "R$ 6,00", categoria: "Latas" },
+      { nome: "Stella Pure Gold 350ml", preco: "R$ 6,00", categoria: "Latas" },
+      { nome: "Stella Pure Gold 269ml", preco: "R$ 6,00", categoria: "Latas" },
+      { nome: "Antarctica Lata 269ml", preco: "R$ 4,50", categoria: "Latas" },
+      { nome: "Brahma Chopp Lata 269ml", preco: "R$ 4,50", categoria: "Latas" },
+      { nome: "Original Lata 269ml", preco: "R$ 4,50", categoria: "Latas" },
+      { nome: "Petra Lata 350ml", preco: "R$ 5,00", categoria: "Latas" },
+      { nome: "Spaten Lata 350ml", preco: "R$ 6,00", categoria: "Latas" },
+      { nome: "Itaipava Lata 269ml", preco: "R$ 3,50", categoria: "Latas" },
+      { nome: "Kaiser Lata 350ml", preco: "R$ 4,50", categoria: "Latas" },
+      { nome: "Eisenbahn Lata 350ml", preco: "R$ 6,00", categoria: "Latas" },
+      { nome: "Budweiser Lata 269ml", preco: "R$ 5,50", categoria: "Latas" },
+      { nome: "Budweiser Lata 350ml", preco: "R$ 6,50", categoria: "Latas" },
+      { nome: "Caracu", preco: "R$ 7,50", categoria: "Latas" },
+      { nome: "Malzbier 350ml", preco: "R$ 7,50", categoria: "Latas" },
+      { nome: "Eisenbahn Especial", preco: "R$ 8,00", categoria: "Latas" },
+      { nome: "Baden Baden IPA", preco: "R$ 8,50", categoria: "Latas" },
+      { nome: "Hoegaarden 269ml", preco: "R$ 8,00", categoria: "Latas" },
+      { nome: "Amstel Lata 269ml", preco: "R$ 4,50", categoria: "Latas" },
+      { nome: "Amstel Lata 350ml", preco: "R$ 5,50", categoria: "Latas" },
+
+      // ENERGÉTICOS / REFRIGERANTES / OUTROS
+      { nome: "Red Bull", preco: "R$ 12,00", categoria: "Energéticos e Refs" },
+      { nome: "Monster", preco: "R$ 12,00", categoria: "Energéticos e Refs" },
+      { nome: "Bally", preco: "R$ 16,50", categoria: "Energéticos e Refs" },
+      { nome: "Bally Tadala", preco: "R$ 18,50", categoria: "Energéticos e Refs" },
+      { nome: "Vulcano", preco: "R$ 18,50", categoria: "Energéticos e Refs" },
+      { nome: "H2OH! 500ml", preco: "R$ 7,00", categoria: "Energéticos e Refs" },
+      { nome: "Schweppes", preco: "R$ 12,00", categoria: "Energéticos e Refs" },
+      { nome: "Gatorade", preco: "R$ 10,00", categoria: "Energéticos e Refs" },
+      { nome: "Água", preco: "R$ 3,00", categoria: "Energéticos e Refs" },
+      { nome: "Água 1.5L", preco: "R$ 10,00", categoria: "Energéticos e Refs" },
+      { nome: "Refrigerante 200ml", preco: "R$ 3,00", categoria: "Energéticos e Refs" },
+      { nome: "Coca-Cola 2L", preco: "R$ 12,00", categoria: "Energéticos e Refs" },
+      { nome: "Guaraná Mineiro", preco: "R$ 10,00", categoria: "Energéticos e Refs" },
+      { nome: "Sprite 2L", preco: "R$ 12,00", categoria: "Energéticos e Refs" },
+      { nome: "Água Tônica", preco: "R$ 5,00", categoria: "Energéticos e Refs" },
+      { nome: "Xeque Mate", preco: "R$ 12,00", categoria: "Energéticos e Refs" },
+      { nome: "H2OH! Lata 350ml", preco: "R$ 6,00", categoria: "Energéticos e Refs" },
+      { nome: "Coca-Cola Lata", preco: "R$ 4,00", categoria: "Energéticos e Refs" },
+
+      // CAIXAS DE CERVEJA
+      { nome: "Caixa Heineken Shot", preco: "R$ 42,00", categoria: "Caixas" },
+      { nome: "Caixa Heineken Lata", preco: "R$ 48,00", categoria: "Caixas" },
+      { nome: "Caixa Cerveja Sol", preco: "R$ 42,00", categoria: "Caixas" },
+      { nome: "Caixa Stella Pure Gold 269ml", preco: "R$ 48,00", categoria: "Caixas" },
+      { nome: "Caixa Stella Pure Gold 350ml", preco: "R$ 52,00", categoria: "Caixas" },
+      { nome: "Pack de Heineken", preco: "R$ 75,00", categoria: "Caixas" },
+      { nome: "Caixa Coronita", preco: "R$ 42,00", categoria: "Caixas" },
+      { nome: "Caixa Amstel Ultra", preco: "R$ 35,00", categoria: "Caixas" },
+      { nome: "Caixa Eisenbahn 350ml", preco: "R$ 57,50", categoria: "Caixas" },
+      { nome: "Caixa Antarctica 269ml", preco: "R$ 48,00", categoria: "Caixas" },
+
+      // SALGADOS E DOCES
+      { nome: "Fini (Diversos)", preco: "R$ 8,00", categoria: "Salgados e Doces" },
+      { nome: "Salgadinho 62g/68g", preco: "R$ 9,00", categoria: "Salgados e Doces" },
+      { nome: "Pringles", preco: "R$ 15,00", categoria: "Salgados e Doces" },
+    ];
+
+    // Category icons
+    const catIcon = {
+      "Long Neck": "🍺",
+      "Latas": "🥫",
+      "Energéticos e Refs": "⚡",
+      "Caixas": "📦",
+      "Salgados e Doces": "🍟",
+    };
+
+    const categories = ["Todos", ...Object.keys(catIcon)];
+
+    let activeFilter = "Todos";
+    let searchQuery = "";
+
+    const searchEl = document.getElementById("search");
+    const clearBtn = document.getElementById("clearBtn");
+    const filterBar = document.getElementById("filterBar");
+    const productList = document.getElementById("productList");
+    const resultsMeta = document.getElementById("resultsMeta");
+
+    // --- Build filter buttons ---
+    categories.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.className = "filter-btn" + (cat === "Todos" ? " active" : "");
+      btn.dataset.cat = cat;
+      btn.textContent = (catIcon[cat] ? catIcon[cat] + " " : "") + cat;
+      btn.addEventListener("click", () => {
+        activeFilter = cat;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+      filterBar.appendChild(btn);
+    });
+
+    // --- Highlight matching text ---
+    function highlight(text, query) {
+      if (!query) return text;
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+    }
+
+    // --- Render list ---
+    function render() {
+      const q = searchQuery.trim().toLowerCase();
+
+      let filtered = produtos.filter(p => {
+        const matchCat = activeFilter === "Todos" || p.categoria === activeFilter;
+        const matchQ = !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      // Update meta
+      resultsMeta.textContent = filtered.length === 0
+        ? ""
+        : `${filtered.length} produto${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`;
+
+      // Empty state
+      if (filtered.length === 0) {
+        productList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <div class="empty-title">Nenhum produto encontrado</div>
+            <div class="empty-sub">Tente outro termo ou limpe o filtro.</div>
+          </div>`;
+        return;
+      }
+
+      // Group by category (preserving order)
+      const grouped = {};
+      filtered.forEach(p => {
+        if (!grouped[p.categoria]) grouped[p.categoria] = [];
+        grouped[p.categoria].push(p);
+      });
+
+      let html = "";
+
+      // If searching or filtering to single category, skip group headers for single group
+      const groupKeys = Object.keys(grouped);
+
+      groupKeys.forEach(cat => {
+        // Category header — hide if single category result in active filter mode
+        const showHeader = activeFilter === "Todos" || groupKeys.length > 1;
+
+        if (showHeader) {
+          html += `<div class="cat-header"><span class="cat-dot"></span>${catIcon[cat] || ''} ${cat}</div>`;
+        }
+
+        grouped[cat].forEach(p => {
+          html += `
+            <div class="product-row">
+              <span class="product-name">${highlight(p.nome, q)}</span>
+              <span class="product-price">${p.preco}</span>
+            </div>`;
+        });
+      });
+
+      productList.innerHTML = html;
+    }
+
+    // --- Search input ---
+    searchEl.addEventListener("input", () => {
+      searchQuery = searchEl.value;
+      clearBtn.classList.toggle("visible", searchQuery.length > 0);
+      render();
+    });
+
+    // --- Clear ---
+    function clearSearch() {
+      searchEl.value = "";
+      searchQuery = "";
+      clearBtn.classList.remove("visible");
+      searchEl.focus();
+      render();
+    }
+
+    clearBtn.addEventListener("click", clearSearch);
+
+    // --- ESC key ---
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        clearSearch();
+      }
+    });
+
+    // --- Auto-focus on load ---
+    window.addEventListener("load", () => {
+      searchEl.focus();
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
